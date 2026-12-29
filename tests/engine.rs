@@ -30,3 +30,18 @@ fn extremes() {
     assert!(c.scan(1, 0, None).is_err());
     assert!(c.scan(0, 1, Some(&[])).is_err())
 }
+
+#[test]
+fn null_page_and_partial_tail() {
+    let mut c = Column::default();
+    for _ in 0..64 {
+        c.push(None);
+    }
+    c.push(Some(-4));
+    let mask = [u64::MAX; 2];
+    let r = c.scan(-4, 0, Some(&mask)).unwrap();
+    assert_eq!(r.rows, [64]);
+    assert_eq!(r.sum, -4);
+    assert_eq!(r.skipped, 1);
+    assert!(c.scan(-4, 0, Some(&[0, !1])).unwrap().rows.is_empty());
+}
